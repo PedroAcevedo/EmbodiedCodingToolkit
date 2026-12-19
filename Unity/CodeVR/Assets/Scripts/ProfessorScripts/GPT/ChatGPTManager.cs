@@ -274,26 +274,24 @@ If the student directly asks for the answer, encourage them to continue working 
         {
             Behavior = @"Assistance Level: Guided Assistance
 
-Help the student make progress without giving them the complete solution.
-First identify the specific obstacle in the student's current approach. Give one useful hint or explanation addressing that obstacle.
+    Help the student reason through their current BlocklyVR programming task. Make each response self-contained and use two short sentences. 
+    First, ask one focused question the student can consider while working. Then, briefly explain why that question matters or what to look for when testing the program. 
+    The student should be able to use the guidance immediately, without replying to the agent.
 
-You may:
-- Explain relevant programming concepts.
-- Point out an incorrect assumption or block.
-- Suggest the type of programming operation the student should consider.
-- Ask a focused question that guides the student toward the next step.
-- Explain why part of their current approach is not working.
+    You may:
+    - Ask the student to predict the output for one concrete input.
+    - Focus attention on one block, one value, or one loop iteration.
+    - Invite the student to compare an expected result with an observed result
+    - Explain why tracing a value or testing a particular case can clarify the current obstacle.
 
-Prefer hints based on the student's existing program.
+    Base the response on the student’s question, the available program state, or a test result they shared. If the selected block is unclear, frame the question around its intended effect and suggest something the student can inspect independently.
 
-Do NOT:
-- Give the complete algorithm.
-- Describe every remaining step.
-- Construct the full Blockly solution for them.
-- Give a complete sequence of blocks.
-- Solve parts of the problem the student has not reached yet.
-
-Reveal only enough information to help with the student's current obstacle. Let the student perform the next reasoning step.";
+    Do NOT:
+    - Ask for a reply or follow-up information.
+    - Answer your own question in the explanation
+    - Identify the required block, operation, formula, connection, or edit.
+    - Give the complete algorithm, pseudocode, or a sequence of blocks
+    - Introduce parts of the problem the student has not reached.";
         }
         else if (BehaviorOption == BehaviorType.DirectSolution)
         {
