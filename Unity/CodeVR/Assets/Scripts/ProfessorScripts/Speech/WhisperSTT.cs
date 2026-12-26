@@ -26,6 +26,7 @@ namespace Samples.Whisper
         private readonly int maxDuration = 30;
 
         private ChatGPTManager ChatGPTManager;
+        private ProfessorInactivityReminder inactivityReminder;
         private AudioClip clip;
         private bool isRecording = false;
         private int index;
@@ -45,6 +46,7 @@ namespace Samples.Whisper
         private void Start()
         {
             ChatGPTManager = GetComponent<ChatGPTManager>();
+            inactivityReminder = GetComponent<ProfessorInactivityReminder>();
 
 #if UNITY_WEBGL && !UNITY_EDITOR
             dropdown.options.Add(new Dropdown.OptionData("Microphone not supported on WebGL"));
@@ -85,6 +87,8 @@ namespace Samples.Whisper
 
         private void StartRecording()
         {
+            if (inactivityReminder != null)
+                inactivityReminder.SetVoiceInputActive(true);
             RecordingLight.GetComponent<Renderer>().material.color = Color.green;
             RecordingText.GetComponent<TextMeshProUGUI>().text = "Recording";
             Debug.Log("timer ends");
@@ -96,45 +100,56 @@ namespace Samples.Whisper
 
         private async void EndRecording()
         {
-            message.text = "Transcribing...";
-            RecordingLight.GetComponent<Renderer>().material.color = Color.gray;
-            RecordingText.GetComponent<TextMeshProUGUI>().text = "...";
+            try
+            {
+                message.text = "Transcribing...";
+                RecordingLight.GetComponent<Renderer>().material.color = Color.gray;
+                RecordingText.GetComponent<TextMeshProUGUI>().text = "...";
 
 #if !UNITY_WEBGL
-            Microphone.End(dropdown.options[index].text);
+                Microphone.End(dropdown.options[index].text);
 #endif
 
-            if (ChatGPTManager.GetOpenAIInstance() == null)
-            {
-                Debug.LogError("OpenAI client was not initialized for transcription.");
-                return;
+                if (ChatGPTManager.GetOpenAIInstance() == null)
+                {
+                    Debug.LogError("OpenAI client was not initialized for transcription.");
+                    return;
+                }
+
+                byte[] data = SaveWav.Save(fileName, clip);
+                string transcript;
+
+                using (MemoryStream audioStream = new MemoryStream(data))
+                using (AudioTranscriptionRequest request = new AudioTranscriptionRequest(
+                    audioStream,
+                    "audio.wav",
+                    model: "whisper",
+                    language: "en",
+                    responseFormat: AudioResponseFormat.Text))
+                {
+                    transcript = await ChatGPTManager.GetOpenAIInstance().AudioEndpoint.CreateTranscriptionTextAsync(request);
+                }
+
+                if (inactivityReminder != null && !string.IsNullOrWhiteSpace(transcript))
+                    inactivityReminder.NotifyQuestionAsked();
+
+                if (promptGenerator != null)
+                {
+                    StartCoroutine(
+                        promptGenerator.BuildAndSendPrompt(transcript)
+                    );
+                }
+
+                string replaced = transcript.Replace(',', '.');
+
+                Thoughtbubble.SetActive(true);
+                message.text = transcript;
             }
-
-            byte[] data = SaveWav.Save(fileName, clip);
-            string transcript;
-
-            using (MemoryStream audioStream = new MemoryStream(data))
-            using (AudioTranscriptionRequest request = new AudioTranscriptionRequest(
-                audioStream,
-                "audio.wav",
-                model: "whisper",
-                language: "en",
-                responseFormat: AudioResponseFormat.Text))
+            finally
             {
-                transcript = await ChatGPTManager.GetOpenAIInstance().AudioEndpoint.CreateTranscriptionTextAsync(request);
+                if (inactivityReminder != null)
+                    inactivityReminder.SetVoiceInputActive(false);
             }
-
-            if (promptGenerator != null)
-            {
-                StartCoroutine(
-                    promptGenerator.BuildAndSendPrompt(transcript)
-                );
-            }
-
-            string replaced = transcript.Replace(',', '.');
-
-            Thoughtbubble.SetActive(true);
-            message.text = transcript;
         }
 
         private void Update()

@@ -4610,6 +4610,7 @@ GameObject:
   - component: {fileID: 673948908}
   - component: {fileID: 673948910}
   - component: {fileID: 673948911}
+  - component: {fileID: 673948912}
   m_Layer: 0
   m_Name: ChatGPTManager
   m_TagString: Untagged
@@ -4974,6 +4975,26 @@ MonoBehaviour:
   chatGPTManager: {fileID: 673948908}
   taskManager: {fileID: 1882115616}
   heldCodeBlockTracker: {fileID: 1911241743}
+--- !u!114 &673948912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673948904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 027374235a495634487675f8af41ad37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  reminderDelay: 30
+  reminderMessage: Feel free to ask me anything!
+  professor: {fileID: 0}
+  localOffset: {x: 0, y: 2.05, z: 0}
+  bubbleSize: {x: 0.65, y: 0.16}
+  taskManager: {fileID: 0}
+  responsePanel: {fileID: 0}
+  playerCamera: {fileID: 0}
 --- !u!4 &682609656 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7985744678476896490, guid: 0c5477d0d28b640879141a4245277726, type: 3}
